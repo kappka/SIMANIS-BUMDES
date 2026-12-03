@@ -30,17 +30,17 @@ class PetaniController extends Controller
             'nik'          => 'nullable|string|max:20|unique:petanis',
             'no_hp'        => 'required|string|max:20',
             'alamat_dusun' => 'required|string|max:200',
+            'username'     => 'required|string|max:50|unique:users,username',
+            'password'     => 'required|string|min:4|max:100',
         ]);
 
         DB::transaction(function () use ($request) {
-            $username = $request->no_hp;
-            $password = $request->no_hp; // default password = no_hp
-
             $user = User::create([
-                'name'     => $request->nama,
-                'username' => $username,
-                'password' => Hash::make($password),
-                'role'     => 'petani',
+                'name'           => $request->nama,
+                'username'       => $request->username,
+                'password'       => Hash::make($request->password),
+                'plain_password' => $request->password,
+                'role'           => 'petani',
             ]);
 
             Petani::create([
@@ -52,30 +52,56 @@ class PetaniController extends Controller
             ]);
         });
 
-        return redirect()->route('admin.petani.index')->with('success', 'Data petani berhasil ditambahkan. Akun login: username = no HP, password = no HP.');
+        return redirect()->route('admin.petani.index')->with('success', 'Data petani dan akun login berhasil ditambahkan.');
     }
 
     public function edit(Petani $petani)
     {
+        $petani->load('user');
         return view('admin.petani.edit', compact('petani'));
     }
 
     public function update(Request $request, Petani $petani)
     {
+        $userId = $petani->user_id;
+
         $request->validate([
             'nama'         => 'required|string|max:100',
             'nik'          => 'nullable|string|max:20|unique:petanis,nik,' . $petani->id,
             'no_hp'        => 'required|string|max:20',
             'alamat_dusun' => 'required|string|max:200',
+            'username'     => 'required|string|max:50|unique:users,username,' . ($userId ?? 'NULL'),
+            'password'     => ($userId ? 'nullable' : 'required') . '|string|min:4|max:100',
         ]);
 
-        $petani->update($request->only(['nama', 'nik', 'no_hp', 'alamat_dusun']));
+        DB::transaction(function () use ($request, $petani) {
+            $petani->update($request->only(['nama', 'nik', 'no_hp', 'alamat_dusun']));
 
-        if ($petani->user) {
-            $petani->user->update(['name' => $request->nama]);
-        }
+            if ($petani->user) {
+                $userData = [
+                    'name'     => $request->nama,
+                    'username' => $request->username,
+                ];
 
-        return redirect()->route('admin.petani.index')->with('success', 'Data petani berhasil diperbarui.');
+                if ($request->filled('password')) {
+                    $userData['password'] = Hash::make($request->password);
+                    $userData['plain_password'] = $request->password;
+                }
+
+                $petani->user->update($userData);
+            } else {
+                $user = User::create([
+                    'name'           => $request->nama,
+                    'username'       => $request->username,
+                    'password'       => Hash::make($request->password),
+                    'plain_password' => $request->password,
+                    'role'           => 'petani',
+                ]);
+                $petani->update(['user_id' => $user->id]);
+            }
+        });
+
+        return redirect()->route('admin.petani.index')->with('success', 'Data petani dan akun login berhasil diperbarui.');
     }
 
     public function destroy(Petani $petani)
@@ -94,8 +120,9 @@ class PetaniController extends Controller
     {
         if ($petani->user) {
             $petani->user->update([
-                'username' => $petani->no_hp,
-                'password' => Hash::make($petani->no_hp),
+                'username'       => $petani->no_hp,
+                'password'       => Hash::make($petani->no_hp),
+                'plain_password' => $petani->no_hp,
             ]);
         }
 

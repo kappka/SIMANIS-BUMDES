@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; font-size: 10px; color: #111; }
+        @page { margin: 18mm 15mm; }
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; font-size: 10px; line-height: 1.4; color: #111; }
         .header { text-align: center; border-bottom: 2px solid #2d6a4f; padding-bottom: 10px; margin-bottom: 15px; }
         .header h1 { font-size: 16px; font-weight: bold; color: #2d6a4f; }
         .header h2 { font-size: 13px; font-weight: bold; margin-top: 2px; }

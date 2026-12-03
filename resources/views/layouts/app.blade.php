@@ -39,8 +39,8 @@
             --radius: 8px;
             --radius-sm: 4px;
             --radius-lg: 14px;
-            --edge: clamp(20px, 5vw, 80px);
-            --content-max: 1160px;
+            --edge: clamp(20px, 4vw, 64px);
+            --content-max: 100%;
             --transition: 220ms cubic-bezier(.4,0,.2,1);
         }
 
@@ -55,7 +55,7 @@
         [x-cloak] { display: none !important; }
 
         /* Utility */
-        .container { max-width: var(--content-max); margin: 0 auto; padding: 0 var(--edge); }
+        .container { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: 0 var(--edge); }
 
         /* Buttons */
         .btn {

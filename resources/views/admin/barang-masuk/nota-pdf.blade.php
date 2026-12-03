@@ -3,24 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: Arial, sans-serif; font-size: 11px; color: #111; }
-        .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 10px; }
-        .header h1 { font-size: 14px; font-weight: bold; }
-        .header p { font-size: 10px; color: #555; }
-        .nota-info { display: flex; justify-content: space-between; margin-bottom: 10px; }
-        .nota-info .box { background: #f5f5f5; padding: 8px 12px; border-radius: 4px; }
-        table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }
-        th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 10px; }
-        th { background: #e8f5e9; font-weight: bold; }
-        .text-right { text-align: right; }
-        .total-row { font-weight: bold; background: #f0f0f0; }
-        .status-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+        @page { margin: 14mm 14mm; }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            line-height: 1.45;
+            color: #111;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 2px solid #0d2a1c;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .header h1 {
+            margin: 0 0 4px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.4px;
+            color: #0d2a1c;
+        }
+        .kop-nota {
+            margin: 0;
+            font-size: 10px;
+            color: #555;
+        }
+        table.meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+        table.meta-table td {
+            border: none;
+            padding: 0;
+            vertical-align: top;
+            font-size: 10.5px;
+        }
+        table.meta-table td.meta-right {
+            text-align: right;
+        }
+        .petani-box {
+            background: #f5f7f6;
+            border: 1px solid #e2e8e4;
+            padding: 8px 12px;
+            border-radius: 4px;
+            margin-bottom: 14px;
+            font-size: 10.5px;
+        }
+        table.items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+        }
+        table.items-table th,
+        table.items-table td {
+            border: 1px solid #d5ddd8;
+            padding: 7px 9px;
+            text-align: left;
+            font-size: 10px;
+        }
+        table.items-table th {
+            background: #e8f5e9;
+            font-weight: bold;
+            color: #0d2a1c;
+        }
+        .text-right { text-align: right !important; }
+        .total-row { font-weight: bold; background: #f3f4f6; }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: bold;
+        }
         .lunas { background: #d4edda; color: #155724; }
         .belum_lunas { background: #fff3cd; color: #856404; }
-        .footer { text-align: right; margin-top: 20px; font-size: 10px; }
-        .footer .ttd { margin-top: 50px; }
-        .kop-nota { font-size: 10px; color: #555; text-align: center; }
+        .catatan {
+            font-size: 10px;
+            color: #555;
+            margin: 0 0 12px;
+        }
+        .footer {
+            text-align: right;
+            margin-top: 24px;
+            font-size: 10px;
+        }
+        .footer .ttd { margin-top: 48px; }
     </style>
 </head>
 <body>
@@ -29,26 +100,28 @@
         <p class="kop-nota">{{ $pengaturan->nama_bumdes }} — {{ $pengaturan->alamat_bumdes }}</p>
     </div>
 
-    <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-        <div>
-            <strong>No. Nota:</strong> {{ $barangMasuk->no_nota }}<br>
-            <strong>Tanggal:</strong> {{ $barangMasuk->tanggal->format('d F Y') }}<br>
-            <strong>Sumber:</strong> {{ $barangMasuk->label_sumber }}
-        </div>
-        <div>
-            <span class="status-badge {{ $barangMasuk->status_bayar }}">{{ $barangMasuk->label_status }}</span>
-        </div>
-    </div>
+    <table class="meta-table">
+        <tr>
+            <td>
+                <strong>No. Nota:</strong> {{ $barangMasuk->no_nota }}<br>
+                <strong>Tanggal:</strong> {{ $barangMasuk->tanggal->format('d F Y') }}<br>
+                <strong>Sumber:</strong> {{ $barangMasuk->label_sumber }}
+            </td>
+            <td class="meta-right">
+                <span class="status-badge {{ $barangMasuk->status_bayar }}">{{ $barangMasuk->label_status }}</span>
+            </td>
+        </tr>
+    </table>
 
     @if($barangMasuk->petani)
-    <div style="background:#f9f9f9; padding:8px 12px; border-radius:4px; margin-bottom:10px;">
+    <div class="petani-box">
         <strong>Petani:</strong> {{ $barangMasuk->petani->nama }}<br>
         <strong>No. HP:</strong> {{ $barangMasuk->petani->no_hp }}<br>
         <strong>Dusun:</strong> {{ $barangMasuk->petani->alamat_dusun }}
     </div>
     @endif
 
-    <table>
+    <table class="items-table">
         <thead>
             <tr>
                 <th>Komoditas</th>
@@ -74,7 +147,7 @@
     </table>
 
     @if($barangMasuk->catatan)
-        <p style="font-size:10px; color:#555; margin-bottom:10px;"><em>Catatan: {{ $barangMasuk->catatan }}</em></p>
+        <p class="catatan"><em>Catatan: {{ $barangMasuk->catatan }}</em></p>
     @endif
 
     <div class="footer">

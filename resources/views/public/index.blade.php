@@ -71,7 +71,7 @@
                 Belum ada data komoditas.
             </div>
         @else
-            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px;">
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:18px;">
                 @foreach($komoditas as $k)
                     @php
                         $status = $k->status_stok;

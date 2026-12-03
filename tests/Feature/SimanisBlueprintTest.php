@@ -139,6 +139,8 @@ class SimanisBlueprintTest extends TestCase
             'nik' => '321311112222',
             'no_hp' => '081299990000',
             'alamat_dusun' => 'Dusun Barat',
+            'username' => 'bu_siti',
+            'password' => 'siti1234',
         ])->assertRedirect();
         $petani = Petani::where('nama', 'Bu Siti')->firstOrFail();
 
@@ -248,8 +250,59 @@ class SimanisBlueprintTest extends TestCase
         // 10. Cek PDF Nota & Laporan LPJ (PDF + Excel)
         $this->get("/admin/barang-masuk/{$bm1->id}/pdf")->assertStatus(200);
         $this->get("/admin/penjualan/{$pj->id}/pdf")->assertStatus(200);
-        $this->get('/admin/laporan')->assertStatus(200)->assertSee('250.000'); // Laba bersih: 350.000 - 100.000
+        $this->get('/admin/laporan?dari=2026-11-01&sampai=2026-11-30')->assertStatus(200)->assertSee('250.000'); // Laba bersih: 350.000 - 100.000
         $this->get('/admin/laporan/export-pdf')->assertStatus(200);
         $this->get('/admin/laporan/export-excel')->assertStatus(200);
+    }
+
+    public function test_admin_can_create_view_and_update_petani_account_credentials(): void
+    {
+        $this->actingAs($this->admin);
+
+        // Create petani with custom username & password
+        $this->post('/admin/petani', [
+            'nama' => 'Pak Hendra',
+            'nik' => '321388887777',
+            'no_hp' => '081999888777',
+            'alamat_dusun' => 'Dusun Tengah',
+            'username' => 'hendra_tani',
+            'password' => 'rahasia123',
+        ])->assertRedirect('/admin/petani');
+
+        $petani = Petani::where('nama', 'Pak Hendra')->with('user')->firstOrFail();
+        $this->assertEquals('hendra_tani', $petani->user->username);
+        $this->assertEquals('rahasia123', $petani->user->plain_password);
+
+        // Admin can see the credentials on index & edit page
+        $this->get('/admin/petani')
+            ->assertStatus(200)
+            ->assertSee('hendra_tani')
+            ->assertSee('rahasia123');
+
+        $this->get("/admin/petani/{$petani->id}/edit")
+            ->assertStatus(200)
+            ->assertSee('hendra_tani')
+            ->assertSee('rahasia123');
+
+        // Admin updates username & password
+        $this->put("/admin/petani/{$petani->id}", [
+            'nama' => 'Pak Hendra',
+            'nik' => '321388887777',
+            'no_hp' => '081999888777',
+            'alamat_dusun' => 'Dusun Tengah',
+            'username' => 'hendra_baru',
+            'password' => 'sandibaru456',
+        ])->assertRedirect('/admin/petani');
+
+        $petani->refresh();
+        $this->assertEquals('hendra_baru', $petani->user->username);
+        $this->assertEquals('sandibaru456', $petani->user->plain_password);
+
+        // Petani can log in with the updated credentials
+        $this->post('/logout');
+        $this->post('/login', [
+            'username' => 'hendra_baru',
+            'password' => 'sandibaru456',
+        ])->assertRedirect('/petani/dashboard');
     }
 }

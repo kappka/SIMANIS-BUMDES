@@ -14,18 +14,21 @@ class User extends Authenticatable
         'name',
         'username',
         'password',
+        'plain_password',
         'role',
     ];
 
     protected $hidden = [
         'password',
+        'plain_password',
         'remember_token',
     ];
 
     protected function casts(): array
     {
         return [
-            'password' => 'hashed',
+            'password'       => 'hashed',
+            'plain_password' => 'encrypted',
         ];
     }
 
